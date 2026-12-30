@@ -90,11 +90,59 @@ s=s.replace('let active=0', 'for(const list of [names,pictures,strips]) [list[2]
  .replaceAll('index===2?', 'index===3?')
  .replace('active===2||active===4','active===3||active===4')
  .replace('active<=2','active<2||(active===3&&mode===1)')
-fs.writeFileSync('home.html',require('./fourth.cjs')(s))
+
+function addSixth(home){
+ const art=fs.readFileSync('../早市横幅-744x166.png').toString('base64');
+ const style=`
+.sixth-banner{display:none}
+.six .sixth-banner{position:relative;display:flex;align-items:center;gap:1cqw;width:calc(100% - 4.6cqw);height:10.6cqw;margin:0 2.3cqw 2cqw;padding:0 2.5cqw;color:#405b47;white-space:nowrap;text-align:left;font:400 3.02cqw/1 "PingFang SC",system-ui,sans-serif;border:.32cqw solid white;border-radius:3.2cqw;background:linear-gradient(#f3fff0,#e0f6dd);cursor:pointer}
+.six .sixth-banner::before{content:"";position:absolute;inset:0 0 0 auto;width:30%;border-radius:inherit;background:url(data:image/png;base64,${art}) right center/auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent,black 24%);pointer-events:none}
+.six .sixth-banner::after{content:"";position:absolute;top:100%;left:18%;width:2.9cqw;height:2.9cqw;background:#e0f6dd;border-right:.32cqw solid white;border-bottom:.32cqw solid white;transform:translateY(-54%) rotate(45deg);pointer-events:none}
+.sixth-banner strong{position:relative;font-size:3.55cqw;color:#203226}
+.sixth-banner span{position:relative}
+.sixth-banner em{font-style:normal;color:#16713c}
+.six.sixth-scrolled .sixth-banner,.six:not(.sixth-recommended) .sixth-banner{display:none}
+`;
+ const behavior=`
+const sixthBanner=q('.sixth-banner');
+sixthBanner.onclick=()=>select(1);
+let sixthPointer=null;
+function setSixthScroll(up){
+ if(mode===5&&active===0)root.classList.toggle('sixth-scrolled',up);
+}
+home.addEventListener('wheel',e=>{
+ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>4)setSixthScroll(e.deltaY>0);
+},{passive:true});
+home.addEventListener('pointerdown',e=>{
+ if(mode===5&&active===0&&e.isPrimary)sixthPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+},{capture:true});
+home.addEventListener('pointermove',e=>{
+ if(sixthPointer?.id!==e.pointerId)return;
+ const dx=e.clientX-sixthPointer.x,dy=e.clientY-sixthPointer.y;
+ if(Math.abs(dy)<28||Math.abs(dy)<=Math.abs(dx))return;
+ setSixthScroll(dy<0);
+ sixthPointer=null;
+},{capture:true});
+for(const event of ['pointerup','pointercancel'])home.addEventListener(event,()=>{sixthPointer=null},{capture:true});
+`;
+ return home
+  .replace('</style>',()=>style+'</style>')
+  .replace('<nav', '<button type="button" class="sixth-banner"><strong>叮咚<em>早市</em>开市啦</strong><span>每天早上，来挑当季鲜菜</span></button><nav')
+  .replace('function select(i){',"function select(i){root.classList.toggle('sixth-recommended',i===0);")
+  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===5);root.classList.remove('sixth-scrolled');sixthPointer=null;configureFourth(mode>=3);")
+  .replace('const guide=document.createElement', 'if(mode===5)return;\n const guide=document.createElement')
+  .replace('[0,1,2,3,4].includes','[0,1,2,3,4,5].includes')
+  .replace('</script>',()=>behavior+'</script>');
+}
+
+fs.writeFileSync('home.html',addSixth(require('./fourth.cjs')(s)))
 let page=read('../compare-shell').replace(/ data-src=".*?"/g,'').replace('function show(index){',`let current=0,ready=false;
 function restart(){preview.contentWindow.postMessage(current,'*')}
 preview.onload=()=>{ready=true;restart()};
-preview.src='home.html?v=30';
+preview.src='home.html?v=31';
 function show(index){
  current=index;`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
+page=page.replace('repeat(5,minmax(0,1fr))','repeat(6,minmax(0,1fr))')
+ .replace('弧线掉落</button></nav>','弧线掉落</button>\n<button role="tab"><small>方案六</small>上滑收起</button></nav>')
+ .replace('#[1-5]','#[1-6]')
 fs.writeFileSync('index.html',page)
