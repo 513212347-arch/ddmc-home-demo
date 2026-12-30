@@ -92,54 +92,94 @@ s=s.replace('let active=0', 'for(const list of [names,pictures,strips]) [list[2]
  .replace('active<=2','active<2||(active===3&&mode===1)')
 
 function addSixth(home){
- const art=fs.readFileSync('../早市横幅-744x166.png').toString('base64');
+ const images=require('./sixth-reference-images.json');
+ for(const [state,data] of Object.entries(images)){
+  fs.writeFileSync('sixth-'+state+'.jpg',Buffer.from(data,'base64'));
+ }
  const style=`
-.sixth-banner{display:none}
-.six .sixth-banner{position:relative;display:flex;align-items:center;gap:1cqw;width:calc(100% - 4.6cqw);height:10.6cqw;margin:0 2.3cqw 2cqw;padding:0 2.5cqw;color:#405b47;white-space:nowrap;text-align:left;font:400 3.02cqw/1 "PingFang SC",system-ui,sans-serif;border:.32cqw solid white;border-radius:3.2cqw;background:linear-gradient(#f3fff0,#e0f6dd);cursor:pointer}
-.six .sixth-banner::before{content:"";position:absolute;inset:0 0 0 auto;width:30%;border-radius:inherit;background:url(data:image/png;base64,${art}) right center/auto 100% no-repeat;mask-image:linear-gradient(90deg,transparent,black 24%);pointer-events:none}
-.six .sixth-banner::after{content:"";position:absolute;top:100%;left:18%;width:2.9cqw;height:2.9cqw;background:#e0f6dd;border-right:.32cqw solid white;border-bottom:.32cqw solid white;transform:translateY(-54%) rotate(45deg);pointer-events:none}
-.sixth-banner strong{position:relative;font-size:3.55cqw;color:#203226}
-.sixth-banner span{position:relative}
-.sixth-banner em{font-style:normal;color:#16713c}
-.six.sixth-scrolled .sixth-banner,.six:not(.sixth-recommended) .sixth-banner{display:none}
+.sixth-preview{display:none}
+.six.sixth-recommended .sixth-preview{position:absolute;inset:0;z-index:20;display:block;overflow:hidden;background:#eff6ed;touch-action:none;user-select:none}
+.sixth-preview img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sixth-preview .sixth-after,.sixth-preview button{position:absolute;opacity:0}
+.sixth-scrolled .sixth-preview .sixth-after{opacity:1}
+.sixth-preview button{opacity:1;border:0;background:transparent;padding:0;cursor:pointer}
+.sixth-preview button:focus-visible{outline:2px solid #007d3d;outline-offset:-3px;border-radius:8px}
+.sixth-preview .sixth-guide-hit{left:2.3%;top:15.9%;width:95.4%;height:5.8%}
+.sixth-scrolled .sixth-guide-hit{display:none}
+.sixth-preview .sixth-tab-hit{top:21.8%;height:3.9%;left:var(--left);width:var(--width)}
+.sixth-scrolled .sixth-tab-hit{top:15.8%}
+.sixth-preview .sixth-ai-hit{left:2%;top:11%;width:9%;height:4%}
 `;
  const behavior=`
-const sixthBanner=q('.sixth-banner');
-sixthBanner.onclick=()=>select(1);
-let sixthPointer=null;
+const sixthPreview=document.createElement('div');
+sixthPreview.className='sixth-preview';
+sixthPreview.setAttribute('role','region');
+sixthPreview.setAttribute('aria-label','方案六首页预览');
+sixthPreview.innerHTML='<img src="sixth-before.jpg" alt=""><img class="sixth-after" src="sixth-after.jpg" alt=""><button type="button" class="sixth-guide-hit" aria-label="进入叮咚早市"></button><button type="button" class="sixth-ai-hit" aria-label="AI 饮食管家"></button>';
+home.append(sixthPreview);
+sixthPreview.querySelector('.sixth-guide-hit').onclick=()=>select(1);
+sixthPreview.querySelector('.sixth-ai-hit').onclick=()=>openAI();
+const sixthTabs=[['推荐',0,14],['早市',14,14],['新品',28,14],['超市',42,14],['品质之爱',56,22],['榜单',78,15]];
+sixthTabs.forEach(([label,left,width],index)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='sixth-tab-hit';
+ button.setAttribute('aria-label',label);
+ button.style.setProperty('--left',left+'%');
+ button.style.setProperty('--width',width+'%');
+ button.onclick=()=>{
+  if(index===0)root.classList.remove('sixth-scrolled');
+  select(index);
+ };
+ sixthPreview.append(button);
+});
+let sixthPointer=null,sixthSwiped=false;
 function setSixthScroll(up){
  if(mode===5&&active===0)root.classList.toggle('sixth-scrolled',up);
 }
-home.addEventListener('wheel',e=>{
- if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>4)setSixthScroll(e.deltaY>0);
-},{passive:true});
-home.addEventListener('pointerdown',e=>{
- if(mode===5&&active===0&&e.isPrimary)sixthPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
-},{capture:true});
-home.addEventListener('pointermove',e=>{
+sixthPreview.addEventListener('wheel',e=>{
+ if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<4)return;
+ e.preventDefault();
+ setSixthScroll(e.deltaY>0);
+},{passive:false});
+sixthPreview.addEventListener('pointerdown',e=>{
+ e.stopPropagation();
+ if(e.isPrimary&&e.button===0){
+  sixthSwiped=false;
+  sixthPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+ }
+});
+sixthPreview.addEventListener('pointermove',e=>{
+ e.stopPropagation();
  if(sixthPointer?.id!==e.pointerId)return;
  const dx=e.clientX-sixthPointer.x,dy=e.clientY-sixthPointer.y;
- if(Math.abs(dy)<28||Math.abs(dy)<=Math.abs(dx))return;
- setSixthScroll(dy<0);
+ if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;
  sixthPointer=null;
-},{capture:true});
-for(const event of ['pointerup','pointercancel'])home.addEventListener(event,()=>{sixthPointer=null},{capture:true});
+ sixthSwiped=true;
+ if(Math.abs(dy)>Math.abs(dx))setSixthScroll(dy<0);
+ else if(dx<0)select(1);
+});
+for(const event of ['pointerup','pointercancel','pointerleave']){
+ sixthPreview.addEventListener(event,e=>{e.stopPropagation();sixthPointer=null});
+}
+sixthPreview.addEventListener('click',e=>{
+ if(sixthSwiped&&e.detail!==0){e.preventDefault();e.stopPropagation();}
+ sixthSwiped=false;
+},true);
 `;
  return home
   .replace('</style>',()=>style+'</style>')
-  .replace('<nav', '<button type="button" class="sixth-banner"><strong>叮咚<em>早市</em>开市啦</strong><span>每天早上，来挑当季鲜菜</span></button><nav')
   .replace('function select(i){',"function select(i){root.classList.toggle('sixth-recommended',i===0);")
-  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===5);root.classList.remove('sixth-scrolled');sixthPointer=null;configureFourth(mode>=3);")
+  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===5);root.classList.remove('sixth-scrolled');sixthPointer=null;sixthSwiped=false;configureFourth(mode>=3);")
   .replace('const guide=document.createElement', 'if(mode===5)return;\n const guide=document.createElement')
   .replace('[0,1,2,3,4].includes','[0,1,2,3,4,5].includes')
   .replace('</script>',()=>behavior+'</script>');
 }
-
 fs.writeFileSync('home.html',addSixth(require('./fourth.cjs')(s)))
 let page=read('../compare-shell').replace(/ data-src=".*?"/g,'').replace('function show(index){',`let current=0,ready=false;
 function restart(){preview.contentWindow.postMessage(current,'*')}
 preview.onload=()=>{ready=true;restart()};
-preview.src='home.html?v=31';
+preview.src='home.html?v=32';
 function show(index){
  current=index;`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
 page=page.replace('repeat(5,minmax(0,1fr))','repeat(6,minmax(0,1fr))')
