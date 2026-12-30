@@ -21,8 +21,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  body{flex-direction:column;gap:0}
  aside{width:100%;padding:6px 8px}
  h1{display:none}
- nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
- button{min-height:46px;padding:4px 0;text-align:center;font-size:13px;border-radius:9px}
+ nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ button{min-height:46px;padding:4px 0;text-align:center;font-size:min(13px,3.45vw);border-radius:9px}
  small{font-size:11px;margin-bottom:1px}
  iframe{width:100%;height:0;flex:1;min-height:0;aspect-ratio:auto}
 }
@@ -44,7 +44,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <button role="tab" data-src="one.html"><small>方案一</small>气泡提示</button>
 <button role="tab" data-src="two.html"><small>方案二</small>下拉二楼</button>
 <button role="tab" data-src="three.html"><small>方案三</small>弹窗横幅</button>
-<button role="tab"><small>方案四</small>早市频道</button></nav></aside>
+<button role="tab"><small>方案四</small>早市频道</button>
+<button role="tab"><small>方案五</small>弧线掉落</button></nav></aside>
 <iframe title="早市交互预览"></iframe>
 <script>
 const tabs=[...document.querySelectorAll('button')];
@@ -75,6 +76,6 @@ tabs.forEach((tab,index)=>{
   tabs[next].focus();
  };
 });
-show(location.hash==="#4"?3:0);
+show(/^#[1-5]$/.test(location.hash)?Number(location.hash.slice(1))-1:0);
 </script>
 </html>

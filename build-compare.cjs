@@ -94,7 +94,7 @@ fs.writeFileSync('home.html',require('./fourth.cjs')(s))
 let page=read('../compare-shell').replace(/ data-src=".*?"/g,'').replace('function show(index){',`let current=0,ready=false;
 function restart(){preview.contentWindow.postMessage(current,'*')}
 preview.onload=()=>{ready=true;restart()};
-preview.src='home.html?v=10';
+preview.src='home.html?v=30';
 function show(index){
  current=index;`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
 fs.writeFileSync('index.html',page)
