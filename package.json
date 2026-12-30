@@ -1,0 +1,1 @@
+{"name":"ddmc-home-demo","private":true,"scripts":{"build":"node build-compare.cjs"}}

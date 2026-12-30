@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>首页改版方案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#202321;color:#fff;font:15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,80px);height:100vh;height:100dvh}
+aside{width:178px}
+h1{font-size:22px;margin:0 0 24px 12px}
+nav{display:grid;gap:10px}
+button{color:#e5eae6;background:#303531;border:1px solid transparent;padding:14px 16px;text-align:left;border-radius:12px;cursor:pointer;font:inherit}
+button:hover{background:#39413b}
+button[aria-selected=true]{color:#bcffcc;border-color:#58c77a;background:#22402c}
+small{display:block;color:inherit;opacity:.76;font-size:12px;margin-bottom:4px}
+button:focus-visible{outline:2px solid white}
+iframe{border:0;width:min(46.2085dvh,calc(100vw - 240px));aspect-ratio:390/844;display:block}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:900px) and (orientation:portrait){
+ body{flex-direction:column;gap:0}
+ aside{width:100%;padding:6px 8px}
+ h1{display:none}
+ nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ button{min-height:46px;padding:4px 0;text-align:center;font-size:13px;border-radius:9px}
+ small{font-size:11px;margin-bottom:1px}
+ iframe{width:100%;height:0;flex:1;min-height:0;aspect-ratio:auto}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body{gap:16px}
+ aside{width:130px}
+ h1{font-size:16px;margin:0 0 12px}
+ nav{gap:6px}
+ button{padding:6px 10px;font-size:13px}
+ small{margin:0;font-size:11px}
+ iframe{height:100%;width:auto;max-width:55vw}
+}
+@media (orientation:landscape), (min-width:901px){
+ body{flex-direction:row-reverse}
+ aside{align-self:flex-start;padding-top:clamp(12px,3vh,32px)}
+}
+</style>
+<aside><h1>首页改版方案</h1><nav role="tablist" aria-label="方案切换" aria-orientation="vertical">
+<button role="tab" data-src="one.html"><small>方案一</small>气泡提示</button>
+<button role="tab" data-src="two.html"><small>方案二</small>下拉二楼</button>
+<button role="tab" data-src="three.html"><small>方案三</small>弹窗横幅</button>
+<button role="tab"><small>方案四</small>早市频道</button></nav></aside>
+<iframe title="早市交互预览"></iframe>
+<script>
+const tabs=[...document.querySelectorAll('button')];
+const preview=document.querySelector('iframe');
+const portrait=matchMedia('(max-width:900px) and (orientation:portrait)');
+function syncOrientation(){
+ document.querySelector('nav').setAttribute('aria-orientation',portrait.matches?'horizontal':'vertical');
+}
+syncOrientation();
+portrait.addEventListener('change',syncOrientation);
+function show(index){
+ tabs.forEach((tab,i)=>{
+  tab.setAttribute('aria-selected',String(i===index));
+  tab.tabIndex=i===index?0:-1;
+ });
+ const tab=tabs[index];
+ preview.title=tab.textContent;
+ preview.src=tab.dataset.src;
+}
+tabs.forEach((tab,index)=>{
+ tab.onclick=()=>show(index);
+ tab.onkeydown=e=>{
+  const arrows=portrait.matches?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown'];
+  if(!arrows.includes(e.key))return;
+  e.preventDefault();
+  const next=(index+(e.key===arrows[1]?1:-1)+tabs.length)%tabs.length;
+  show(next);
+  tabs[next].focus();
+ };
+});
+show(location.hash==="#4"?3:0);
+</script>
+</html>

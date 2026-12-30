@@ -1,0 +1,10 @@
+dist/
+node_modules/
+.env*
+*.zip
+.DS_Store
+.vercel/
+.openai/
+*.pem
+*.key
+*.log
