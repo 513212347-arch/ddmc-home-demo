@@ -488,7 +488,7 @@ function bindSwipe(element,direction,threshold,action){
 bindSwipe(aiPage,-1,45,()=>q('.back').click());
 q('.back').onclick=()=>{if(history.state?.channelAI)history.back();else{history.replaceState(null,'',location.href.split('#')[0]);syncAI()}};
 addEventListener('popstate',syncAI);if(location.hash==='#ai')syncAI();
-function paint(p){q('.track').style.transform='translateX('+(-100*p)+'%)';if(currentPlan!=='tomato')p=Math.max(0,p-1);heads.forEach((h,i)=>{h.style.opacity=i<=Math.floor(p)?1:i===Math.ceil(p)?p%1:0})}
+function paint(p){q('.track').style.transform='translateX('+(-100*p)+'%)';p=Math.max(0,p-1);heads.forEach((h,i)=>{h.style.opacity=i<=Math.floor(p)?1:i===Math.ceil(p)?p%1:0})}
 const rail=q('.channels');
 let drag=null,suppressClick=false;
 rail.addEventListener('pointerdown',e=>{
@@ -522,12 +522,8 @@ function alignTab(){
  const total=buttons.reduce((sum,button)=>sum+button.getBoundingClientRect().width,0);
  rail.style.setProperty('--end-space',Math.max(0,width-total)+'px');
 
- if(currentPlan!=='tomato'){
-  const b=buttons[active];
-  rail.scrollTo({left:active<3?0:b.offsetLeft-width/2+b.offsetWidth/2,behavior:'smooth'});
-  return;
- }
- rail.scrollTo({left:active<2?0:rail.scrollWidth-rail.clientWidth,behavior:'smooth'});
+ const b=buttons[active];
+ rail.scrollTo({left:active<3?0:b.offsetLeft-width/2+b.offsetWidth/2,behavior:'smooth'});
 }
 function select(i){
  noticeExit?.forEach(animation=>animation.cancel());
@@ -806,7 +802,7 @@ function replayMarket(){
  tomatoShow.play();
 }
 buttons[0].after(marketEntry);
-marketEntry.onclick=replayMarket;
+marketEntry.onclick=enterEarly;
 let noticeExit=null;
 let sweepDismissed=false;
 async function enterEarly(){
@@ -859,6 +855,9 @@ function syncNotice(){
 const dawn=document.createElement('article'),early=document.createElement('button');
 early.className='dawn-tab';early.textContent='早市';early.onclick=enterEarly;
 dawn.className='dawn';dawn.setAttribute('aria-label','早市');
+buttons.splice(1,0,marketEntry);
+names.splice(1,0,'早市');
+q('article').after(dawn);
 let guideTimer;
 function clearGuide(){
  early.classList.remove('lit','badged','shown-frame');
@@ -1009,8 +1008,7 @@ function closePromo(action='dismiss'){
 }
 function goMarket(){
  if(root.classList.contains('show-ai')){const back=q('.ai-page .back');if(back)back.click()}
- if(currentPlan==='tomato')replayMarket();
- else select(1);
+ select(1);
 }
 splashSkip.onclick=()=>dismissSplash('skip');
 splashCta.onclick=()=>dismissSplash('cta');
@@ -1099,19 +1097,14 @@ function showPlan(plan,initial=false){
   tab.setAttribute('aria-selected',String(chosen));
   tab.tabIndex=chosen?0:-1;
  });
- // The tomato entry replays the scene. The two imported plans have a separate channel.
  const channel=plan!=='tomato';
- root.classList.toggle('four',channel);
+ root.classList.add('four');
  if(channel&&buttons[1]!==early){
   marketEntry.replaceWith(early);
-  q('article').after(dawn);
-  buttons.splice(1,0,early);
-  names.splice(1,0,'早市');
- }else if(!channel&&buttons[1]===early){
+  buttons[1]=early;
+ }else if(!channel&&buttons[1]!==marketEntry){
   early.replaceWith(marketEntry);
-  dawn.remove();
-  buttons.splice(1,1);
-  names.splice(1,1);
+  buttons[1]=marketEntry;
  }
  motion(true);
  select(0);
