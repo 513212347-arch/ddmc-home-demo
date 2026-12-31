@@ -98,3 +98,4 @@ preview.src='home.html?v=42';
 function show(index){
  current=[0,1,2,3,4,6,5][index];`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
 fs.writeFileSync('index.html',page)
+fs.copyFileSync('../morning-demo.html','morning-demo.html')

@@ -39,6 +39,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  body{flex-direction:row-reverse}
  aside{align-self:flex-start;padding-top:clamp(12px,3vh,32px)}
 }
+.more{display:block;color:#bcffcc;text-align:center;padding:8px;font-size:13px}
+@media(max-height:660px) and (orientation:landscape){aside{max-height:100dvh;overflow:auto}}
 </style>
 <aside><h1>首页改版方案</h1><nav role="tablist" aria-label="方案切换" aria-orientation="vertical">
 <button role="tab" data-src="one.html"><small>方案一</small>气泡提示</button>
@@ -47,7 +49,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <button role="tab"><small>方案四</small>早市频道</button>
 <button role="tab"><small>方案四-2</small>弧线掉落</button>
 <button role="tab"><small>方案四-3</small>早市飞卡</button>
-<button role="tab"><small>方案五</small>早市扫光</button></nav></aside>
+<button role="tab"><small>方案五</small>早市扫光</button></nav><a class="more" href="morning-demo.html">小番茄等三款演示 ›</a></aside>
 <iframe title="早市交互预览"></iframe>
 <script>
 const tabs=[...document.querySelectorAll('button')];
