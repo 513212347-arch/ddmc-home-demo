@@ -90,94 +90,11 @@ s=s.replace('let active=0', 'for(const list of [names,pictures,strips]) [list[2]
  .replaceAll('index===2?', 'index===3?')
  .replace('active===2||active===4','active===3||active===4')
  .replace('active<=2','active<2||(active===3&&mode===1)')
-function addSixth(home){
- const images=require('./sixth-reference-images.json');
- for(const [state,data] of Object.entries(images)){
-  fs.writeFileSync('sixth-'+state+'.jpg',Buffer.from(data,'base64'));
- }
- const style=`
-.sixth-preview{display:none}
-.six.sixth-recommended .sixth-preview{position:absolute;inset:0;z-index:20;display:block;overflow:hidden;background:#eff6ed;touch-action:none;user-select:none}
-.sixth-preview img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sixth-preview .sixth-after,.sixth-preview button{position:absolute;opacity:0}
-.sixth-scrolled .sixth-preview .sixth-after{opacity:1}
-.sixth-preview button{opacity:1;border:0;background:transparent;padding:0;cursor:pointer}
-.sixth-preview button:focus-visible{outline:2px solid #007d3d;outline-offset:-3px;border-radius:8px}
-.sixth-preview .sixth-guide-hit{left:2.3%;top:15.9%;width:95.4%;height:5.8%}
-.sixth-scrolled .sixth-guide-hit{display:none}
-.sixth-preview .sixth-tab-hit{top:21.8%;height:3.9%;left:var(--left);width:var(--width)}
-.sixth-scrolled .sixth-tab-hit{top:15.8%}
-.sixth-preview .sixth-ai-hit{left:2%;top:11%;width:9%;height:4%}
-`;
- const behavior=`
-const sixthPreview=document.createElement('div');
-sixthPreview.className='sixth-preview';
-sixthPreview.setAttribute('role','region');
-sixthPreview.setAttribute('aria-label','方案六首页预览');
-sixthPreview.innerHTML='<img src="sixth-before.jpg" alt=""><img class="sixth-after" src="sixth-after.jpg" alt=""><button type="button" class="sixth-guide-hit" aria-label="进入叮咚早市"></button><button type="button" class="sixth-ai-hit" aria-label="AI 饮食管家"></button>';
-home.append(sixthPreview);
-sixthPreview.querySelector('.sixth-guide-hit').onclick=()=>select(1);
-sixthPreview.querySelector('.sixth-ai-hit').onclick=()=>openAI();
-const sixthTabs=[['推荐',0,14],['早市',14,14],['新品',28,14],['超市',42,14],['品质之爱',56,22],['榜单',78,15]];
-sixthTabs.forEach(([label,left,width],index)=>{
- const button=document.createElement('button');
- button.type='button';
- button.className='sixth-tab-hit';
- button.setAttribute('aria-label',label);
- button.style.setProperty('--left',left+'%');
- button.style.setProperty('--width',width+'%');
- button.onclick=()=>{
-  if(index===0)root.classList.remove('sixth-scrolled');
-  select(index);
- };
- sixthPreview.append(button);
-});
-let sixthPointer=null,sixthSwiped=false;
-function setSixthScroll(up){
- if(mode===7&&active===0)root.classList.toggle('sixth-scrolled',up);
-}
-sixthPreview.addEventListener('wheel',e=>{
- if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<4)return;
- e.preventDefault();
- setSixthScroll(e.deltaY>0);
-},{passive:false});
-sixthPreview.addEventListener('pointerdown',e=>{
- e.stopPropagation();
- if(e.isPrimary&&e.button===0){
-  sixthSwiped=false;
-  sixthPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
- }
-});
-sixthPreview.addEventListener('pointermove',e=>{
- e.stopPropagation();
- if(sixthPointer?.id!==e.pointerId)return;
- const dx=e.clientX-sixthPointer.x,dy=e.clientY-sixthPointer.y;
- if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;
- sixthPointer=null;
- sixthSwiped=true;
- if(Math.abs(dy)>Math.abs(dx))setSixthScroll(dy<0);
- else if(dx<0)select(1);
-});
-for(const event of ['pointerup','pointercancel','pointerleave']){
- sixthPreview.addEventListener(event,e=>{e.stopPropagation();sixthPointer=null});
-}
-sixthPreview.addEventListener('click',e=>{
- if(sixthSwiped&&e.detail!==0){e.preventDefault();e.stopPropagation();}
- sixthSwiped=false;
-},true);
-`;
- return home
-  .replace('</style>',()=>style+'</style>')
-  .replace('function select(i){',"function select(i){root.classList.toggle('sixth-recommended',i===0);")
-  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===7);root.classList.remove('sixth-scrolled');sixthPointer=null;sixthSwiped=false;configureFourth(mode>=3);")
-  .replace('[0,1,2,3,4,5,6].includes','[0,1,2,3,4,5,6,7].includes')
-  .replace('</script>',()=>behavior+'</script>');
-}
-fs.writeFileSync('home.html',addSixth(require('./ribbon.cjs')(require('./fourth.cjs')(s))))
+fs.writeFileSync('home.html',require('./ribbon.cjs')(require('./fourth.cjs')(s)))
 let page=read('../compare-shell').replace(/ data-src=".*?"/g,'').replace('function show(index){',`let current=0,ready=false;
 function restart(){preview.contentWindow.postMessage(current,'*')}
 preview.onload=()=>{ready=true;restart()};
-preview.src='home.html?v=41';
+preview.src='home.html?v=42';
 function show(index){
- current=[0,1,2,3,4,6,5,7][index];`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
+ current=[0,1,2,3,4,6,5][index];`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
 fs.writeFileSync('index.html',page)

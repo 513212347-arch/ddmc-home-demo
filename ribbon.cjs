@@ -52,4 +52,4 @@ function sunriseGuide(){
   guideTimer=setTimeout(()=>{clearGuide();early.classList.add('badged')},260);
  },3100);
 }
-function configureFourth(on){`).replace("early.classList.remove('lit','badged')","early.classList.remove('lit','badged','shown-frame')").replace('if(mode===5)return;', 'if(mode===5||mode===7)return; if(mode===6){guideTimer=setTimeout(sunriseGuide,500);return}').replace('[0,1,2,3,4,5].includes','[0,1,2,3,4,5,6].includes')
+function configureFourth(on){`).replace("early.classList.remove('lit','badged')","early.classList.remove('lit','badged','shown-frame')").replace('if(mode===5)return;', 'if(mode===5)return; if(mode===6){guideTimer=setTimeout(sunriseGuide,500);return}').replace('[0,1,2,3,4,5].includes','[0,1,2,3,4,5,6].includes')
