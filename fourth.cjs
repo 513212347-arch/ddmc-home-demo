@@ -2,6 +2,19 @@ const fs=require('fs')
 module.exports=s=>{
 const img=f=>'url(data:image/png;base64,'+fs.readFileSync('../'+f).toString('base64')+')'
 const css=`
+.four.shining .track article:first-child{background-image:${img('shine-home.png')}!important;background-position:center 72.621%}
+.shining .notice{clip-path:inset(32.3cqw 0 0)}
+.shining .viewport{top:25.77%}
+.shining nav{top:21.8%;height:3.97%;background:linear-gradient(90deg,#e5ffe0,#dfffd9)}
+.shining .channels button{padding-bottom:1.4cqw}
+.shining .channels button[aria-current=true]::after{bottom:12%}
+.notice{position:absolute;left:0;top:0;width:100%;height:21.82%;overflow:hidden;pointer-events:none}
+.notice img{display:block;width:100%}
+.notice button{position:absolute;pointer-events:auto;left:2.3077%;width:95.3846%;top:34.359cqw;height:10.77cqw;overflow:hidden;border-radius:3.08cqw;padding:0}
+.notice button:after{content:'';position:absolute;inset:0 auto 0 0;width:30%;background:linear-gradient(110deg,#ffffff00 10%,#ffffff40 30%,#ffffffa8 44%,#ffffffde 50%,#ffffff88 57%,#ffffff40 70%,#ffffff00 90%);animation:sweep 1.6s .5s 1 both}
+@keyframes sweep{0%{transform:translateX(-105%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){.notice button:after{display:none}}
+
 .channels button.dawn-tab{isolation:isolate;z-index:2;overflow:visible}
 .dawn-tab.lit::before{content:"";position:absolute;z-index:-1;left:50%;top:47%;width:13.3cqw;height:8.55cqw;box-sizing:border-box;border-radius:3.45cqw;border:.39cqw solid transparent;background:linear-gradient(white,white) padding-box,linear-gradient(30deg,#27ee7c,#84ffb1 58%,#c3ff71) border-box;box-shadow:inset 0 0 1cqw #79ff9066,0 .65cqw 1.25cqw #00853332,0 0 0 .18cqw white;transform:translate(-50%,-50%) scale(var(--pulse));opacity:var(--shine)}
 .dawn-tab.badged::before{content:"开市啦";position:absolute;left:65%;top:7%;display:grid;place-items:center;width:7.45cqw;height:2.82cqw;color:white;background:#ff3434;border:.19cqw solid white;border-radius:2cqw 2cqw 2cqw .52cqw;font:600 1.98cqw/1 "PingFang SC",sans-serif;transform-origin:0 100%;animation:marketBadge 1050ms ease-in-out both;pointer-events:none}
@@ -15,10 +28,12 @@ const css=`
  92%{transform:rotate(2deg)}
 }
 .four .track article:first-child{background-image:${img('four-base.png')}!important;background-position:center 66.4%}
-.four header::before,.four .track .dawn{background-size:100% auto;background-repeat:no-repeat;background-image:${img('morning-channel.png')}}
+.four .track .dawn{background-size:100% auto;background-repeat:no-repeat;background-image:${img('morning-channel.png')}}
 .four .track .dawn{background-position:center 66.935484%}
-.four header::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-color:#ffffb6;background-position:center top;box-shadow:inset 0 -10.4cqw #ffffb6,inset 0 11.6cqw #ffffb6;opacity:0;transition:opacity .28s ease}
-.four.morning header::before{opacity:1}.four nav{z-index:2}
+.four header::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:#ffffb6 var(--address,none) left 15.384615cqw / 46.153846% auto no-repeat;opacity:0;transition:opacity .28s ease}
+.four.morning header::before{opacity:1}
+.four header .fixed-search,.four header .header-icon{z-index:2}
+.four nav{z-index:2}
 .four article:nth-child(4)::after{display:none}
 .four article:nth-child(5){background:#0d5135 center 66.936% /100% auto no-repeat}
 .four .channels .sticky-first{position:sticky;left:0;z-index:1}
@@ -43,9 +58,39 @@ const css=`
 }
 @keyframes glint{0%,100%{color:#fffec7}50%{color:#ffeb60}}
 `
-return s.replace('btn.onclick=()=>select(i)','btn.onclick=()=>select(buttons.indexOf(btn))')
-.replace('paint(active);',"root.classList.toggle('morning',mode>=3&&active===1);paint(active);").replace('</style>',()=>css+'</style>')
+return s.replace("q('header').append(gift,bell);",`
+// Keep the address on the same pixel grid as the recommendation artwork.
+const address=document.createElement('canvas');
+
+address.width=360;address.height=48;
+const ink=layers[0].ctx.getImageData(0,120,360,48);
+for(let k=0;k<ink.data.length;k+=4){
+ const tone=ink.data[k+1];
+ const base=tone<70?26:76;
+ ink.data[k+3]=255*(255-tone)/(255-base);
+ ink.data[k]=ink.data[k+1]=ink.data[k+2]=base;
+}
+address.getContext('2d').putImageData(ink,0,0);
+q('header').style.setProperty('--address','url('+address.toDataURL()+')');
+q('header').append(gift,bell);`).replace('btn.onclick=()=>select(i)','btn.onclick=()=>select(buttons.indexOf(btn))')
+.replace('paint(active);',"root.classList.toggle('morning',mode>=3&&active===1);syncNotice();paint(active);").replace('</style>',()=>css+'</style>')
 .replace('function restart(index){',`
+function syncNotice(){
+ q('.notice')?.remove();
+ const visible=mode===5&&active===0;
+ root.classList.toggle('shining',visible);
+ if(!visible)return;
+ const panel=document.createElement('div');
+ panel.className='notice';
+ const art=document.createElement('img');
+ art.alt='';art.draggable=false;
+ art.src=getComputedStyle(q('article')).backgroundImage.slice(5,-2);
+ const link=document.createElement('button');
+ link.setAttribute('aria-label','叮咚早市开市啦，每天早上，来挑当季鲜菜');
+ link.onclick=()=>select(1);
+ panel.append(art,link);
+ home.append(panel);
+}
 const dawn=document.createElement('article'),early=document.createElement('button');
 early.className='dawn-tab';early.textContent='早市';early.onclick=()=>select(1);
 dawn.className='dawn';dawn.setAttribute('aria-label','早市');
@@ -132,6 +177,7 @@ function configureFourth(on){
  if(!on)return;
  names.splice(1,0,'早市');buttons.splice(1,0,early);
  buttons[0].after(early);q('article').after(dawn);
+ if(mode===5)return;
  const guide=document.createElement('div');
  guide.className='guide';
  guide.innerHTML='<div class="callout"><div class="fresh"><b>叮咚早市开市啦</b><span>每天早上，来挑当季鲜菜</span></div></div>';
@@ -149,7 +195,7 @@ function configureFourth(on){
 }
 function restart(index){`)
 .replace('mode=index;', 'mode=index;configureFourth(mode>=3);')
-.replace('[0,1,2].includes','[0,1,2,3,4].includes')
+.replace('[0,1,2].includes','[0,1,2,3,4,5].includes')
 .replace("toggle('second',mode===1)","toggle('second',mode===1||mode>=3)")
 .replace("if(mode===1)home.append","if(mode===1||mode>=3)home.append")
 .replace("entry.textContent=mode===1?", "entry.textContent=(mode===1||mode>=3)?")

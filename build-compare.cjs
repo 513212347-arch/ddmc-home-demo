@@ -90,7 +90,6 @@ s=s.replace('let active=0', 'for(const list of [names,pictures,strips]) [list[2]
  .replaceAll('index===2?', 'index===3?')
  .replace('active===2||active===4','active===3||active===4')
  .replace('active<=2','active<2||(active===3&&mode===1)')
-
 function addSixth(home){
  const images=require('./sixth-reference-images.json');
  for(const [state,data] of Object.entries(images)){
@@ -135,7 +134,7 @@ sixthTabs.forEach(([label,left,width],index)=>{
 });
 let sixthPointer=null,sixthSwiped=false;
 function setSixthScroll(up){
- if(mode===5&&active===0)root.classList.toggle('sixth-scrolled',up);
+ if(mode===7&&active===0)root.classList.toggle('sixth-scrolled',up);
 }
 sixthPreview.addEventListener('wheel',e=>{
  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<4)return;
@@ -170,19 +169,15 @@ sixthPreview.addEventListener('click',e=>{
  return home
   .replace('</style>',()=>style+'</style>')
   .replace('function select(i){',"function select(i){root.classList.toggle('sixth-recommended',i===0);")
-  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===5);root.classList.remove('sixth-scrolled');sixthPointer=null;sixthSwiped=false;configureFourth(mode>=3);")
-  .replace('const guide=document.createElement', 'if(mode===5)return;\n const guide=document.createElement')
-  .replace('[0,1,2,3,4].includes','[0,1,2,3,4,5].includes')
+  .replace('mode=index;configureFourth(mode>=3);',"mode=index;root.classList.toggle('six',mode===7);root.classList.remove('sixth-scrolled');sixthPointer=null;sixthSwiped=false;configureFourth(mode>=3);")
+  .replace('[0,1,2,3,4,5,6].includes','[0,1,2,3,4,5,6,7].includes')
   .replace('</script>',()=>behavior+'</script>');
 }
-fs.writeFileSync('home.html',addSixth(require('./fourth.cjs')(s)))
+fs.writeFileSync('home.html',addSixth(require('./ribbon.cjs')(require('./fourth.cjs')(s))))
 let page=read('../compare-shell').replace(/ data-src=".*?"/g,'').replace('function show(index){',`let current=0,ready=false;
 function restart(){preview.contentWindow.postMessage(current,'*')}
 preview.onload=()=>{ready=true;restart()};
-preview.src='home.html?v=32';
+preview.src='home.html?v=41';
 function show(index){
- current=index;`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
-page=page.replace('repeat(5,minmax(0,1fr))','repeat(6,minmax(0,1fr))')
- .replace('弧线掉落</button></nav>','弧线掉落</button>\n<button role="tab"><small>方案六</small>上滑收起</button></nav>')
- .replace('#[1-5]','#[1-6]')
+ current=[0,1,2,3,4,6,5,7][index];`).replace('preview.src=tab.dataset.src;','if(ready)restart();')
 fs.writeFileSync('index.html',page)
